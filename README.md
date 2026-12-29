@@ -1,49 +1,34 @@
-# Xmip repository template — Rust
+# xmip-core-debugger
 
-This repository is the starter snapshot for a Rust Xmip module repository. It is
-not a Xmip runtime capability.
+What the debugger decides, and nothing it does: what a breakpoint is, what a
+paused Journey is, and whether a Journey pauses. It holds no I/O. Xmip
+Storage keeps its records (`xmip-core-persist`), a node pauses and moves on
+Journeys by it (`xmip-core-runtime`), and every surface reads and sets them
+through the C ABI (`xmip_operate.h` section 33).
 
-For a .NET 11 surface — the PowerShell module, the desktop graphical user
-interface (GUI) in .NET Multi-platform App UI (MAUI) or the Blazor web GUI
-— use
-[xmip-template-dotnet](https://github.com/xmip-io/xmip-template-dotnet)
-instead. Architecture decision record ADR-0014: those surfaces are .NET 11
-over the C application binary interface (ABI); the command line is Rust, on
-the runtime's traits (amendments 2026-10-12 and 2026-11-17).
+## The surface
 
-A repository generated from this template has independent history. Later
-template changes do not rewrite generated repositories, but for one file:
-`.github/workflows/verify.yml`, which `Sync-XmipEstate -Workflow` writes from
-here into every module, and `test/Workflow.Test.ps1` in the estate holds the
-same.
+- **The debugger is activated for the cluster**, `Activation`: by whom and
+  when. While it is not active no Journey pauses, and a node's whole cost is
+  one look at a value in memory. Deactivating resumes every paused Journey.
+  An activation does not last past a restart of the whole cluster.
+- **A `Breakpoint`** stands on a scope: a Subscription of the cluster,
+  `xmip:///<cluster>/subscription/<name>`, or of one node,
+  `xmip:///<cluster>/node/<node>/subscription/<name>`. It may name an
+  Expression the Message's promoted properties must hold, the hit it pauses
+  from, and one Journey or Message it is for. It pauses one Journey at a
+  time, and the others pass, unless it is set to pause all.
+- **A `PausedJourney`** is a record: the Journey, the breakpoint it paused
+  at, its Message, its Subscription, the node it paused on and since when.
+  It is never a waiting thread. Its Message keeps its place in every
+  sequence, so those behind it wait; it is resumed on any node.
+- **The rule is in two halves.** A node asks `Watch::reached` which
+  breakpoints a Journey reaches: the scope, the Journey and the Expression.
+  Xmip Storage then decides under its one writer, `Breakpoint::pauses`: the
+  hit count, and whether another Journey is paused there already.
 
-## Before implementation
+## Build and test
 
-Follow [TEMPLATE_SETUP.md](TEMPLATE_SETUP.md), and item 3 first. The new
-repository must be classified and declared in the authoritative Xmip
-architecture manifest before its responsibility or dependencies are treated as
-accepted architecture.
-
-## Building
-
-A module builds only inside the Xmip estate. Mounted there, it is a member of
-the estate's one Cargo workspace and takes its version, edition, license,
-publish setting and lints from the estate's root `Cargo.toml`, and its
-toolchain from the root's `rust-toolchain.toml` (ADR-0016, amendment
-2026-11-27); it writes its own only where it differs.
-
-## Shared governance
-
-Repository-specific licensing remains explicit in [LICENSE](LICENSE).
-Contribution, security, support, issue and pull-request defaults are inherited
-from [xmip-io/.github](https://github.com/xmip-io/.github) when they are
-not overridden locally.
-
-## Verification
-
-The included workflow is manual-only and calls the versioned shared workflow at
-`xmip-io/.github@v1`. It does not run on pushes, pull requests or a
-schedule.
-
-The ordered stages are formatting, semantic analysis, linting, compilation and
-linking, and test execution. Packaging and publishing are not configured.
+```sh
+cargo test -p xmip-core-debugger
+```

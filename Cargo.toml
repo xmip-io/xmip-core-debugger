@@ -1,21 +1,28 @@
 [package]
-name = "xmip-template-rust"
+name = "xmip-core-debugger"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/xmip-io/xmip-template-rust"
-description = "Starter template for a Rust Xmip module repository."
-publish.workspace = true
+repository = "https://github.com/xmip-io/xmip-core-debugger"
+description = "The debugger's rule: what a breakpoint is, what a paused Journey is, and which Journeys pause."
 
 [lib]
 path = "src/lib.rs"
 
-# Another estate crate is taken from the root's [workspace.dependencies], by
-# path, under the key the root holds for it, with what is this crate's own
-# beside it (TEMPLATE_SETUP.md, *Depending on another Xmip module*):
-#
-#     context = { workspace = true }
-[dependencies]
-
 [lints]
 workspace = true
+
+[dependencies]
+# A breakpoint and a paused Journey cross to Xmip Storage and are kept there
+# in their one binary form.
+codec = { workspace = true }
+# A breakpoint's condition is written in the one expression language a
+# Subscription's filter is (ADR-0066).
+expression = { workspace = true }
+# What a breakpoint stands on is a scope, compared by the one rule.
+node = { workspace = true }
+
+[dev-dependencies]
+# The test cluster's names, from its `cluster.xmip` (`configure::fixture`;
+# ADR-0028, amendment 2026-11-28).
+configure = { workspace = true, features = ["test-support"] }
