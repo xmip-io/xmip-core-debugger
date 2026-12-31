@@ -140,9 +140,9 @@ fn a_scope_that_is_no_subscription_s_and_a_condition_that_does_not_parse_are_ref
 
 #[test]
 fn a_journey_goes_on_once_resumed_or_once_the_debugger_is_deactivated_after_it() {
-    let mut paused = PausedJourney {
+    let mut paused = XmipPausedJourney {
         place: 5,
-        ..PausedJourney::default()
+        ..XmipPausedJourney::default()
     };
     let mut activation = Activation {
         resumed_through: 4,
@@ -165,12 +165,12 @@ fn every_record_change_and_read_crosses_its_bytes_as_it_was_and_no_unknown_kind_
         from_hit: 2,
         ..on(&node())
     };
-    let paused = PausedJourney {
+    let paused = XmipPausedJourney {
         journey: 1,
         breakpoint: 7,
         kept: vec![1, 2],
         resumed_by: Some("CN=bo".to_string()),
-        ..PausedJourney::default()
+        ..XmipPausedJourney::default()
     };
     let by = "CN=alice".to_string();
     let changes = [

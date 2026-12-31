@@ -18,7 +18,7 @@ through the C ABI (`xmip_operate.h` section 33).
   Expression the Message's promoted properties must hold, the hit it pauses
   from, and one Journey or Message it is for. It pauses one Journey at a
   time, and the others pass, unless it is set to pause all.
-- **A `PausedJourney`** is a record: the Journey, the breakpoint it paused
+- **A `XmipPausedJourney`** is a record: the Journey, the breakpoint it paused
   at, its Message, its Subscription, the node it paused on and since when.
   It is never a waiting thread. Its Message keeps its place in every
   sequence, so those behind it wait; it is resumed on any node.

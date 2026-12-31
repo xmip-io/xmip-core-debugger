@@ -1,6 +1,6 @@
 //! What is asked of Xmip Storage to change of the debugger.
 
-use crate::{Breakpoint, PausedJourney};
+use crate::{Breakpoint, XmipPausedJourney};
 
 /// One change, asked by an operator or by a node.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -16,7 +16,7 @@ pub enum Change {
     Remove { breakpoint: u128 },
     /// A Journey that reached a breakpoint: whether it pauses is decided
     /// here ([`Breakpoint::pauses`]).
-    Pause(PausedJourney),
+    Pause(XmipPausedJourney),
     /// A paused Journey resumed.
     Resume { journey: u128, by: String },
     /// A resumed Journey moved on, its record done with.

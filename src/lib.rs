@@ -16,6 +16,6 @@ mod watch;
 
 pub use breakpoint::{Breakpoint, LONGEST, MOST_BREAKPOINTS};
 pub use change::Change;
-pub use paused::{Activation, PausedJourney, Read, Standing, Which};
+pub use paused::{Activation, Read, Standing, Which, XmipPausedJourney};
 pub use scope::{of_subscription, subscription};
 pub use watch::{Reach, Watch};

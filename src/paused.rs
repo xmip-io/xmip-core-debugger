@@ -21,7 +21,7 @@ pub struct Activation {
 /// A Journey paused at a breakpoint, before its Subscription's destination
 /// takes it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct PausedJourney {
+pub struct XmipPausedJourney {
     pub journey: u128,
     pub breakpoint: u128,
     /// The Message the Journey holds.
@@ -38,7 +38,7 @@ pub struct PausedJourney {
     pub kept: Vec<u8>,
 }
 
-impl PausedJourney {
+impl XmipPausedJourney {
     /// Whether it is resumed, by an operator or by the deactivation, and a
     /// node is to move it on.
     #[must_use]
@@ -74,5 +74,5 @@ pub struct Read {
 pub struct Standing {
     pub activation: Activation,
     pub breakpoints: Vec<Breakpoint>,
-    pub paused: Vec<PausedJourney>,
+    pub paused: Vec<XmipPausedJourney>,
 }

@@ -7,7 +7,7 @@ use codec::form::Form;
 use codec::writer::ByteWriter;
 use codec::{CodecError, Result};
 
-use crate::{Activation, Breakpoint, Change, PausedJourney, Read, Standing, Which};
+use crate::{Activation, Breakpoint, Change, Read, Standing, Which, XmipPausedJourney};
 
 fn write_flag(out: &mut Vec<u8>, flag: bool) {
     out.byte(u8::from(flag));
@@ -75,7 +75,7 @@ impl Form for Activation {
     }
 }
 
-impl Form for PausedJourney {
+impl Form for XmipPausedJourney {
     fn write(&self, out: &mut Vec<u8>) {
         for id in [self.journey, self.breakpoint, self.message] {
             out.u128_be(id);
@@ -198,7 +198,7 @@ impl Form for Change {
             3 => Self::Remove {
                 breakpoint: cursor.u128_be()?,
             },
-            4 => Self::Pause(PausedJourney::read(cursor)?),
+            4 => Self::Pause(XmipPausedJourney::read(cursor)?),
             5 => Self::Resume {
                 journey: cursor.u128_be()?,
                 by: field::read_text(cursor)?,
