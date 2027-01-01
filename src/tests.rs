@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 
 use codec::form::Form;
 use configure::fixture::test_cluster;
-use expression::Names;
+use expression::{Name, Names};
 
 use super::*;
 
@@ -20,8 +20,8 @@ fn node() -> String {
 struct Promoted(BTreeMap<&'static str, &'static str>);
 
 impl Names for Promoted {
-    fn value(&self, name: &str) -> Option<&str> {
-        self.0.get(name).copied()
+    fn value(&self, name: &Name) -> Option<&str> {
+        self.0.get(name.text()).copied()
     }
 }
 
@@ -79,12 +79,12 @@ fn a_breakpoint_s_expression_and_journey_say_which_reach_it() {
         expression: Some(text.to_string()),
         ..on(&cluster())
     };
-    let names = Promoted(BTreeMap::from([("Customer", "example")]));
+    let names = Promoted(BTreeMap::from([("message.Customer", "example")]));
     let reached =
         |one: Breakpoint| Watch::of(&node(), active(vec![one])).reached(at("Orders"), &names);
-    assert_eq!(reached(read("Customer = 'example'")), [7]);
-    assert_eq!(reached(read("Customer = 'other'")), [0; 0]);
-    assert_eq!(reached(read("Region = 'north'")), [0; 0]);
+    assert_eq!(reached(read("message.Customer == \"example\"")), [7]);
+    assert_eq!(reached(read("message.Customer == \"other\"")), [0; 0]);
+    assert_eq!(reached(read("message.Region == \"north\"")), [0; 0]);
     for (journey, met) in [(1, 1), (2, 1), (3, 1), (4, 0)] {
         let one = Breakpoint {
             journey: Some(journey),
@@ -129,7 +129,7 @@ fn a_scope_that_is_no_subscription_s_and_a_condition_that_does_not_parse_are_ref
     }
     let named = format!("{cluster}/subscription/a/b");
     assert_eq!(subscription(&named), Some((cluster.as_str(), "a/b")));
-    for expression in ["Customer =".to_string(), "x".repeat(LONGEST + 1)] {
+    for expression in ["message.Customer ==".to_string(), "x".repeat(LONGEST + 1)] {
         let one = Breakpoint {
             expression: Some(expression),
             ..on(&cluster)
